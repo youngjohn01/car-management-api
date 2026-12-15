@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Cars</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>All Cars</h1>
+
+    <input
+        type="text"
+        id="token"
+        placeholder="Paste your JWT token"
+    >
+
+    <br><br>
+
+    <button id="getCars">Get Cars</button>
+
+    <div id="cars"></div>
+
+    <p id="message"></p>
+
+<script>
+    const getCarsButton = document.getElementById("getCars");
+    const carsContainer = document.getElementById("cars");
+    const message = document.getElementById("message");
+
+    getCarsButton.addEventListener("click", async () => {
+
+        const token = document.getElementById("token").value.trim();
+
+        try {
+            const response = await fetch("http://localhost:3000/cars", {
+                method: "GET",
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                message.textContent = result.status;
+
+                carsContainer.innerHTML = "";
+
+                result.data.forEach((car) => {
+                    const carItem = document.createElement("p");
+
+                    carItem.textContent =
+                        car._id + ": " +
+                        car.brand + " " +
+                        car._model + " - ₦" +
+                        car.price;
+
+                    carsContainer.appendChild(carItem);
+                });
+
+            } else {
+                message.textContent = result.message;
+            }
+
+        } catch (error) {
+            message.textContent = "Unable to connect to server.";
+            console.log(error);
+        }
+    });
+</script>
+
+</body>
+</html>

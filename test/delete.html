@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Delete Car</h1>
+
+    <form id="deleteForm">
+
+        <input
+            type="text"
+            id="token"
+            placeholder="Paste your JWT token"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            id="id"
+            placeholder="Enter Car ID"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Delete Car</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        const deleteForm = document.getElementById("deleteForm");
+        const message = document.getElementById("message");
+
+        deleteForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const token = document.getElementById("token").value.trim();
+            const id = document.getElementById("id").value.trim();
+
+            try {
+                const response = await fetch(
+                    `http://localhost:3000/cars/${id}`,
+                    {
+                        method: "DELETE",
+                        headers: {
+                            "Authorization": `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const result = await response.json();
+
+                message.textContent = result.status || result.message;
+
+            } catch (error) {
+                message.textContent = "Unable to connect to server.";
+                console.log(error);
+            }
+        });
+    </script>
+
+</body>
+</html>

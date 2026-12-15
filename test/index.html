@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Management Test</title>
+</head>
+<body>
+
+    <h1>Add a New Car</h1>
+
+    <input type="text" id="token" placeholder="Paste your JWT token">
+    <br><br>
+
+    <form id="carForm">
+        <input type="text" id="brand" placeholder="Car Brand" required>
+        <br><br>
+
+        <input type="text" id="_model" placeholder="Car Model" required>
+        <br><br>
+
+        <input type="number" id="price" placeholder="Price" required>
+        <br><br>
+
+        <input type="text" id="engine" placeholder="Engine" required>
+        <br><br>
+
+        <input type="text" id="wheels" placeholder="Wheels" required>
+        <br><br>
+
+        <select id="type" required>
+            <option value="">Select Transmission</option>
+            <option value="AUTOMATIC">Automatic</option>
+            <option value="MANUAL">Manual</option>
+        </select>
+        <br><br>
+
+        <input type="number" id="year" placeholder="Year" required>
+        <br><br>
+
+        <input type="number" id="milage" placeholder="Mileage" required>
+        <br><br>
+
+        <button type="submit">Add Car</button>
+    </form>
+
+    <p id="message"></p>
+
+<script>
+    const carForm = document.getElementById("carForm");
+    const message = document.getElementById("message");
+
+    carForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const token = document.getElementById("token").value.trim();
+
+        const carData = {
+            brand: document.getElementById("brand").value,
+            _model: document.getElementById("_model").value,
+            price: Number(document.getElementById("price").value),
+            engine: document.getElementById("engine").value,
+            wheels: document.getElementById("wheels").value,
+            type: document.getElementById("type").value,
+            year: Number(document.getElementById("year").value),
+            milage: Number(document.getElementById("milage").value)
+        };
+
+        try {
+            const response = await fetch("http://localhost:3000/cars", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                },
+                body: JSON.stringify(carData)
+            });
+
+            const result = await response.json();
+
+            message.textContent = result.status || result.message;
+
+            if (response.ok) {
+                carForm.reset();
+            }
+
+        } catch (error) {
+            message.textContent = "Unable to connect to the server.";
+            console.log(error);
+        }
+    });
+</script>
+
+</body>
+</html>

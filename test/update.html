@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Update Car Price</h1>
+
+    <form id="updateForm">
+
+        <input
+            type="text"
+            id="token"
+            placeholder="Paste your JWT token"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            id="id"
+            placeholder="Enter Car ID"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="number"
+            id="price"
+            placeholder="Enter new price"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Update Car</button>
+
+    </form>
+
+    <p id="message"></p>
+
+    <script>
+        const updateForm = document.getElementById("updateForm");
+        const message = document.getElementById("message");
+
+        updateForm.addEventListener("submit", async (event) => {
+            event.preventDefault();
+
+            const token = document.getElementById("token").value.trim();
+            const id = document.getElementById("id").value.trim();
+            const price = Number(document.getElementById("price").value);
+
+            try {
+                const response = await fetch(
+                    `http://localhost:3000/cars/${id}`,
+                    {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ price })
+                    }
+                );
+
+                const result = await response.json();
+
+                message.textContent = result.status || result.message;
+
+            } catch (error) {
+                message.textContent = "Unable to connect to server.";
+                console.log(error);
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get One Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>Find a Car</h1>
+
+    <input type="text" id="token" placeholder="Paste your JWT token">
+    <br><br>
+
+    <input type="text" id="carId" placeholder="Enter Car ID">
+    <br><br>
+
+    <button id="getCar">Find Car</button>
+
+    <div id="result"></div>
+
+    <p id="message"></p>
+
+<script>
+    const getCarButton = document.getElementById("getCar");
+    const resultDiv = document.getElementById("result");
+    const message = document.getElementById("message");
+
+    getCarButton.addEventListener("click", async () => {
+
+        const token = document.getElementById("token").value.trim();
+        const carId = document.getElementById("carId").value.trim();
+
+        try {
+            const response = await fetch(
+                `http://localhost:3000/cars/${carId}`,
+                {
+                    method: "GET",
+                    headers: {
+                        "Authorization": `Bearer ${token}`
+                    }
+                }
+            );
+
+            const result = await response.json();
+
+            if (response.ok) {
+                message.textContent = result.status;
+
+                resultDiv.textContent =
+                    result.data.brand + " " +
+                    result.data._model + " - ₦" +
+                    result.data.price;
+
+            } else {
+                message.textContent = result.message;
+                resultDiv.textContent = "";
+            }
+
+        } catch (error) {
+            message.textContent = "Unable to connect to server.";
+            console.log(error);
+        }
+    });
+</script>
+
+</body>
+</html>
